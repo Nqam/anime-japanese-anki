@@ -41,25 +41,16 @@ MOVIES = {
 
 KEYWORDS_BY_LEVEL = {
     "N5": [
-        "ありがとう", "すみません", "ください", "大丈夫", "好き", "一緒",
-        "友達", "学校", "時間", "元気", "天気", "毎日", "昨日", "明日",
-        "本当", "名前", "部屋", "電話", "食べる", "飲む", "行く", "見る",
-        "聞く", "読む", "書く", "買う", "待つ", "帰る", "わかる", "できる",
-        "ほしい", "きれい", "楽しい", "美味しい", "面白い", "忙しい",
+        "ありがとう", "ください", "大丈夫", "好き", "友達", "学校", "時間",
+        "元気", "毎日", "明日", "本当", "名前", "食べる", "見る", "行く", "わかる",
     ],
     "N4": [
-        "つもり", "はず", "ために", "ように", "かもしれ", "らしい", "みたい",
-        "ばかり", "ながら", "すぎる", "やすい", "にくい", "てしまう", "ちゃう",
-        "てみる", "ておく", "くれる", "あげる", "もらう", "なければ", "なくても",
-        "てもいい", "約束", "心配", "相談", "気持ち", "理由", "意味", "経験",
-        "準備", "練習", "忘れる", "覚える", "手伝う", "決める", "調べる",
+        "つもり", "はず", "ため", "よう", "らしい", "みたい", "ばかり", "ながら",
+        "すぎる", "約束", "心配", "気持ち", "理由", "準備", "忘れる", "手伝う",
     ],
     "N3": [
-        "おかげ", "せい", "わけ", "ところ", "くせ", "ほど", "くらい", "わりに",
-        "かわり", "ついで", "とたん", "たとえ", "いくら", "もしかして", "どうやら",
-        "さすがに", "せっかく", "まさか", "やはり", "つまり", "実は", "確か",
-        "結局", "偶然", "覚悟", "後悔", "信頼", "責任", "秘密", "運命",
-        "記憶", "現実", "理想", "条件", "結果", "状況",
+        "おかげ", "せい", "わけ", "ところ", "くせ", "ほど", "まさか", "やはり",
+        "実は", "結局", "覚悟", "後悔", "信頼", "責任", "秘密", "運命",
     ],
 }
 
@@ -184,18 +175,29 @@ def main() -> None:
     for level, keywords in KEYWORDS_BY_LEVEL.items():
         print(f"Querying {level} ({len(keywords)} keywords)...")
         for kw in keywords:
-            try:
-                r = session.get(
-                    f"{API_BASE}/search",
-                    params={"q": kw, "category": "anime"},
-                    timeout=20,
-                )
-                if r.status_code != 200:
-                    print(f"  [{level}] {kw}: HTTP {r.status_code}")
-                    continue
-                examples = r.json().get("examples", [])
-            except Exception as exc:
-                print(f"  [{level}] {kw}: error {exc}")
+            examples = []
+            for attempt in range(4):
+                try:
+                    r = session.get(
+                        f"{API_BASE}/search",
+                        params={"q": kw, "category": "anime"},
+                        timeout=20,
+                    )
+                    if r.status_code == 429:
+                        wait_s = int(r.headers.get("Retry-After") or (6 * (attempt + 1)))
+                        print(f"  [{level}] {kw}: HTTP 429, sleeping {wait_s}s...")
+                        time.sleep(wait_s)
+                        continue
+                    if r.status_code != 200:
+                        print(f"  [{level}] {kw}: HTTP {r.status_code}")
+                        break
+                    examples = r.json().get("examples", [])
+                    break
+                except Exception as exc:
+                    print(f"  [{level}] {kw}: error {exc}")
+                    time.sleep(2)
+            if not examples:
+                time.sleep(1.5)
                 continue
 
             # Shuffle/spread across anime by taking up to 2 per anime per keyword
@@ -244,7 +246,7 @@ def main() -> None:
                         "sound": sound,
                     }
                 )
-            time.sleep(0.15)
+            time.sleep(1.5)
 
     for lvl in ("N5", "N4", "N3"):
         print(f"Raw filtered {lvl}: {len(raw_by_level[lvl])}")
