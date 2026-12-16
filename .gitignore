@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+media_cache/
+.venv/
+data/candidates_raw.json
