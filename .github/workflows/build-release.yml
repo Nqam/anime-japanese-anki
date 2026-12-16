@@ -39,32 +39,14 @@ jobs:
       - name: Verify .apkg integrity
         run: python scripts/verify_apkg.py
 
-      - name: Create GitHub Release v1.0.1
+      - name: Create GitHub Release v1.1.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.0.1 >/dev/null 2>&1; then
-            gh release upload v1.0.1 dist/Anime_Japanese_N5_N4_N3_RU.apkg --clobber
+          if gh release view v1.1.0 >/dev/null 2>&1; then
+            gh release upload v1.1.0 dist/Anime_Japanese_N5_N4_N3_RU.apkg --clobber
           else
-            gh release create v1.0.1 dist/Anime_Japanese_N5_N4_N3_RU.apkg \
-              --title "Anime Japanese (JLPT N5–N4–N3) v1.0.1" \
-              --notes "Исправлен импорт изображений в Anki: ссылки на скриншоты перенесены в поле ImageFile (<img src=\"...\">) вместо атрибута src в шаблоне карточки."
-          fi
-
-      - name: Commit dist/.apkg if under 45 MB
-        run: |
-          SIZE=$(stat -c%s dist/Anime_Japanese_N5_N4_N3_RU.apkg)
-          echo "APKG size: $SIZE bytes"
-          if [ "$SIZE" -lt 47185920 ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -f dist/Anime_Japanese_N5_N4_N3_RU.apkg
-            if git diff --cached --quiet; then
-              echo "No changes to dist/.apkg"
-            else
-              git commit -m "Add built Anki deck v1.0.1 [skip ci]"
-              git push
-            fi
-          else
-            echo "APKG >= 45 MB, skipping repo commit (available in Releases)."
+            gh release create v1.1.0 dist/Anime_Japanese_N5_N4_N3_RU.apkg \
+              --title "Anime Japanese (JLPT N5–N4–N3) v1.1.0" \
+              --notes "Расширение колоды до 900 карточек (по 300 карточек на уровни N5, N4 и N3) с сохранением GUID существующих карточек для безопасного обновления без потери прогресса."
           fi

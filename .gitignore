@@ -3,3 +3,5 @@ __pycache__/
 media_cache/
 .venv/
 data/candidates_raw.json
+dist/*.apkg
+

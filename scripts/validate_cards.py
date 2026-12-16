@@ -70,13 +70,13 @@ def main() -> int:
     cand_by_id = {c["ik_id"]: c for c in candidates}
 
     errors: list[str] = []
-    if len(cards) != 300:
-        errors.append(f"Expected 300 cards, found {len(cards)}")
+    if len(cards) != 900:
+        errors.append(f"Expected 900 cards, found {len(cards)}")
 
     level_counts = Counter(c.get("level") for c in cards)
     for lvl in ("N5", "N4", "N3"):
-        if level_counts[lvl] != 100:
-            errors.append(f"Expected 100 {lvl} cards, found {level_counts[lvl]}")
+        if level_counts[lvl] != 300:
+            errors.append(f"Expected 300 {lvl} cards, found {level_counts[lvl]}")
 
     seen_ids: set[str] = set()
     seen_ik_ids: set[str] = set()

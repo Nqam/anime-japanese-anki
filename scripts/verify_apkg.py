@@ -31,8 +31,8 @@ def main() -> int:
             return 1
 
         media_map = json.loads(zf.read("media").decode("utf-8"))
-        if len(media_map) != 600:
-            print(f"ERROR: expected 600 media entries, found {len(media_map)}")
+        if len(media_map) != 1800:
+            print(f"ERROR: expected 1800 media entries, found {len(media_map)}")
             return 1
 
         for idx_key, fname in media_map.items():
@@ -59,17 +59,17 @@ def main() -> int:
             models = json.loads(models_raw)
             conn.close()
 
-    if len(notes) != 300:
-        print(f"ERROR: expected 300 notes, found {len(notes)}")
+    if len(notes) != 900:
+        print(f"ERROR: expected 900 notes, found {len(notes)}")
         return 1
-    if len(cards) != 300:
-        print(f"ERROR: expected 300 cards, found {len(cards)}")
+    if len(cards) != 900:
+        print(f"ERROR: expected 900 cards, found {len(cards)}")
         return 1
 
     deck_counts = Counter(decks[str(did)]["name"] for _, _, did in cards)
     print("Subdecks:", dict(deck_counts))
-    if len(deck_counts) != 3 or any(v != 100 for v in deck_counts.values()):
-        print("ERROR: expected 3 subdecks with 100 cards each")
+    if len(deck_counts) != 3 or any(v != 300 for v in deck_counts.values()):
+        print("ERROR: expected 3 subdecks with 300 cards each")
         return 1
 
     anime_titles: set[str] = set()
@@ -109,8 +109,8 @@ def main() -> int:
 
     size_mb = APKG_PATH.stat().st_size / (1024 * 1024)
     print(
-        f"VERIFIED {APKG_PATH} ({size_mb:.2f} MB) | 300 notes | "
-        f"600 media files | {len(anime_titles)} unique anime."
+        f"VERIFIED {APKG_PATH} ({size_mb:.2f} MB) | {len(notes)} notes | "
+        f"{len(media_map)} media files | {len(anime_titles)} unique anime."
     )
     return 0
 

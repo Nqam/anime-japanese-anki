@@ -101,9 +101,9 @@ def main() -> None:
     session = requests.Session()
     session.headers.update({"User-Agent": "anime-japanese-anki-builder/1.0"})
 
-    print(f"Downloading media for {len(cards)} cards (600 files)...")
+    print(f"Downloading media for {len(cards)} cards ({len(cards) * 2} files)...")
     media_tasks = []
-    with ThreadPoolExecutor(max_workers=12) as pool:
+    with ThreadPoolExecutor(max_workers=16) as pool:
         for card in cards:
             cid = card["id"]
             title_q = quote(card["anime_title"])
@@ -118,7 +118,7 @@ def main() -> None:
         for fut in as_completed(media_tasks):
             fut.result()
             done += 1
-            if done % 100 == 0 or done == len(media_tasks):
+            if done % 200 == 0 or done == len(media_tasks):
                 print(f"  Media ready: {done}/{len(media_tasks)}")
 
     front_html = Path("templates/front.html").read_text(encoding="utf-8")
