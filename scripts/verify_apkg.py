@@ -54,8 +54,9 @@ def main() -> int:
 
             notes = cur.execute("SELECT id, flds FROM notes").fetchall()
             cards = cur.execute("SELECT id, nid, did FROM cards").fetchall()
-            decks_raw = cur.execute("SELECT decks FROM col").fetchone()[0]
+            decks_raw, models_raw = cur.execute("SELECT decks, models FROM col").fetchone()
             decks = json.loads(decks_raw)
+            models = json.loads(models_raw)
             conn.close()
 
     if len(notes) != 300:
@@ -79,8 +80,9 @@ def main() -> int:
             return 1
         cid, lvl, anime_title, ep, sent, furi, trans, gram, vocab, img_file, audio = fields
         anime_titles.add(anime_title)
-        if img_file not in packaged_filenames:
-            print(f"ERROR: {cid} missing packaged image {img_file}")
+        expected_img = f'<img src="{cid}.jpg">'
+        if img_file != expected_img or f"{cid}.jpg" not in packaged_filenames:
+            print(f"ERROR: {cid} image mismatch: {img_file}")
             return 1
         expected_audio = f"[sound:{cid}.mp3]"
         if audio != expected_audio or f"{cid}.mp3" not in packaged_filenames:
@@ -89,6 +91,21 @@ def main() -> int:
         if not all([cid, lvl, anime_title, ep, sent, furi, trans, gram, vocab]):
             print(f"ERROR: {cid} has empty field")
             return 1
+
+    anime_models = [m for m in models.values() if "Anime" in m.get("name", "")]
+    if not anime_models:
+        print("ERROR: Anime model not found in col.models")
+        return 1
+    for m in anime_models:
+        for tmpl in m.get("tmpls", []):
+            for fmt_name in ("qfmt", "afmt"):
+                fmt = tmpl.get(fmt_name, "")
+                if 'src="{{ImageFile}}"' in fmt:
+                    print(f"ERROR: template {fmt_name} still contains src=\"{{{{ImageFile}}}}\"")
+                    return 1
+                if "{{ImageFile}}" not in fmt:
+                    print(f"ERROR: template {fmt_name} missing {{{{ImageFile}}}}")
+                    return 1
 
     size_mb = APKG_PATH.stat().st_size / (1024 * 1024)
     print(

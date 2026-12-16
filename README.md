@@ -7,7 +7,7 @@
 ## Скачать последнюю версию (`.apkg`)
 
 - **Прямая ссылка (GitHub Releases, рекомендуется):**  
-  [Скачать `Anime_Japanese_N5_N4_N3_RU.apkg` (v1.0.0 — 300 карточек)](https://github.com/Nqam/anime-japanese-anki/releases/latest/download/Anime_Japanese_N5_N4_N3_RU.apkg)
+  [Скачать `Anime_Japanese_N5_N4_N3_RU.apkg` (v1.0.1 — 300 карточек)](https://github.com/Nqam/anime-japanese-anki/releases/latest/download/Anime_Japanese_N5_N4_N3_RU.apkg)
 - **Из репозитория:**  
   [`dist/Anime_Japanese_N5_N4_N3_RU.apkg`](dist/Anime_Japanese_N5_N4_N3_RU.apkg)
 

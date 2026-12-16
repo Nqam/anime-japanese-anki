@@ -179,7 +179,7 @@ def main() -> None:
                 card["translation_ru"],
                 format_grammar_html(card["grammar_notes"]),
                 format_vocab_html(card["vocab_notes"]),
-                img_name,
+                f'<img src="{img_name}">',
                 f"[sound:{snd_name}]",
             ],
         )

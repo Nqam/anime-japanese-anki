@@ -74,7 +74,7 @@
   border: 1px solid #e2e8f0;
 }
 
-.anime-screenshot {
+.screenshot-wrap img {
   display: block;
   max-width: 100%;
   max-height: 36vh;
@@ -83,7 +83,7 @@
   object-fit: contain;
 }
 
-.screenshot-compact .anime-screenshot {
+.screenshot-compact img {
   max-height: 27vh;
 }
 
