@@ -41,16 +41,16 @@ MOVIES = {
 
 KEYWORDS_BY_LEVEL = {
     "N5": [
-        "ありがとう", "ください", "大丈夫", "好き", "友達", "学校", "時間",
-        "元気", "毎日", "明日", "本当", "名前", "食べる", "見る", "行く", "わかる",
+        "一緒", "昨日", "天気", "部屋", "電話", "飲む", "聞く", "読む", "書く", "買う",
+        "待つ", "帰る", "できる", "ほしい", "楽しい", "美味しい", "面白い", "忙しい", "家族", "先生",
     ],
     "N4": [
-        "つもり", "はず", "ため", "よう", "らしい", "みたい", "ばかり", "ながら",
-        "すぎる", "約束", "心配", "気持ち", "理由", "準備", "忘れる", "手伝う",
+        "相談", "意味", "経験", "練習", "覚える", "決める", "調べる", "届く", "続く", "変わる",
+        "残る", "戻る", "守る", "信じる", "選ぶ", "伝える", "比べる", "慣れる", "間に合う", "気がつく",
     ],
     "N3": [
-        "おかげ", "せい", "わけ", "ところ", "くせ", "ほど", "まさか", "やはり",
-        "実は", "結局", "覚悟", "後悔", "信頼", "責任", "秘密", "運命",
+        "偶然", "記憶", "現実", "理想", "条件", "結果", "状況", "関係", "影響", "存在",
+        "感情", "努力", "奇跡", "希望", "不安", "誤解", "解決", "変化", "価値", "目的",
     ],
 }
 
@@ -172,6 +172,22 @@ def main() -> None:
     seen_ids: set[str] = set()
     seen_sentences: set[str] = set()
 
+    existing_candidates: list[dict] = []
+    cand_path = Path("data/candidates.json")
+    if cand_path.exists():
+        existing_candidates = json.loads(cand_path.read_text(encoding="utf-8"))
+        for c in existing_candidates:
+            seen_ids.add(c["ik_id"])
+            seen_sentences.add(re.sub(r"\s+", "", c["sentence"]))
+        print(f"Loaded {len(existing_candidates)} existing candidates.")
+
+    cards_path = Path("data/cards.json")
+    if cards_path.exists():
+        for c in json.loads(cards_path.read_text(encoding="utf-8")):
+            seen_ids.add(c["ik_id"])
+            seen_sentences.add(re.sub(r"\s+", "", c["sentence"]))
+        print(f"Pre-populated seen set from data/cards.json (total seen_ids={len(seen_ids)}).")
+
     for level, keywords in KEYWORDS_BY_LEVEL.items():
         print(f"Querying {level} ({len(keywords)} keywords)...")
         for kw in keywords:
@@ -225,7 +241,7 @@ def main() -> None:
                 ep_label = parse_episode(display_title, image)
                 if not ep_label:
                     continue
-                if per_anime_kw[slug] >= 2:
+                if per_anime_kw[slug] >= 4:
                     continue
 
                 per_anime_kw[slug] += 1
@@ -251,7 +267,7 @@ def main() -> None:
     for lvl in ("N5", "N4", "N3"):
         print(f"Raw filtered {lvl}: {len(raw_by_level[lvl])}")
 
-    # Select diverse pool of up to 260 per level to validate media (target >= 200 valid per level)
+    # Select diverse pool of up to 360 NEW per level to validate media (target >= 260 new valid per level)
     to_validate: list[dict] = []
     global_anime_cap: Counter[str] = Counter()
     for lvl in ("N5", "N4", "N3"):
@@ -262,42 +278,43 @@ def main() -> None:
 
         picked_lvl: list[dict] = []
         idx = 0
-        while len(picked_lvl) < 260:
+        while len(picked_lvl) < 360:
             added_this_round = False
             for slug in sorted(by_anime.keys()):
                 items = by_anime[slug]
-                if idx < len(items) and global_anime_cap[slug] < 16:
+                if idx < len(items) and global_anime_cap[slug] < 25:
                     picked_lvl.append(items[idx])
                     global_anime_cap[slug] += 1
                     added_this_round = True
-                    if len(picked_lvl) >= 260:
+                    if len(picked_lvl) >= 360:
                         break
             if not added_this_round:
                 break
             idx += 1
         to_validate.extend(picked_lvl)
 
-    print(f"Validating media for {len(to_validate)} candidates...")
-    verified_by_level: dict[str, list[dict]] = {"N5": [], "N4": [], "N3": []}
+    print(f"Validating media for {len(to_validate)} new candidates...")
+    verified_new_by_level: dict[str, list[dict]] = {"N5": [], "N4": [], "N3": []}
     with ThreadPoolExecutor(max_workers=16) as pool:
         futures = [pool.submit(validate_candidate, session, item) for item in to_validate]
         for fut in as_completed(futures):
             res = fut.result()
             if res:
                 lvl = res["level_hint"]
-                if len(verified_by_level[lvl]) < 200:
-                    verified_by_level[lvl].append(res)
+                if len(verified_new_by_level[lvl]) < 260:
+                    verified_new_by_level[lvl].append(res)
 
     final_candidates = (
-        verified_by_level["N5"]
-        + verified_by_level["N4"]
-        + verified_by_level["N3"]
+        existing_candidates
+        + verified_new_by_level["N5"]
+        + verified_new_by_level["N4"]
+        + verified_new_by_level["N3"]
     )
     unique_anime = len({c["anime_slug"] for c in final_candidates})
     print(
-        f"Verified counts -> N5: {len(verified_by_level['N5'])}, "
-        f"N4: {len(verified_by_level['N4'])}, N3: {len(verified_by_level['N3'])}, "
-        f"total: {len(final_candidates)}, unique anime: {unique_anime}"
+        f"New verified -> N5: {len(verified_new_by_level['N5'])}, "
+        f"N4: {len(verified_new_by_level['N4'])}, N3: {len(verified_new_by_level['N3'])} | "
+        f"Total candidates: {len(final_candidates)}, unique anime: {unique_anime}"
     )
 
     out_path = Path("data/candidates.json")
