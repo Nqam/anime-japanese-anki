@@ -1,0 +1,267 @@
+/* Base & Light Theme */
+.card {
+  margin: 0;
+  padding: 12px;
+  background-color: #ffffff;
+  color: #000000;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.45;
+  text-align: center;
+  -webkit-text-size-adjust: 100%;
+}
+
+.card-container {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.jp-text {
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
+  word-break: break-word;
+}
+
+.ru-text {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Top meta bar */
+.meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.meta-source {
+  font-size: clamp(0.78rem, 2.6vw, 0.9rem);
+  color: #475569;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.meta-sep {
+  margin: 0 5px;
+  opacity: 0.6;
+}
+
+.jlpt-badge {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+}
+
+.badge-N5 { background-color: #15803d; }
+.badge-N4 { background-color: #1d4ed8; }
+.badge-N3 { background-color: #7e22ce; }
+
+/* Screenshot */
+.screenshot-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 8px 0 12px;
+  background-color: #0f172a;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+
+.anime-screenshot {
+  display: block;
+  max-width: 100%;
+  max-height: 36vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.screenshot-compact .anime-screenshot {
+  max-height: 27vh;
+}
+
+/* Sentence */
+.sentence-box {
+  text-align: center;
+  font-size: clamp(1.25rem, 4.6vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.7;
+  margin: 10px 0 12px;
+  color: #000000;
+}
+
+.sentence-furi {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+ruby {
+  ruby-align: center;
+}
+
+rt {
+  font-size: 0.52em;
+  font-weight: 500;
+  color: #475569;
+  line-height: 1.1;
+}
+
+/* Audio replay button */
+.audio-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 6px;
+}
+
+.audio-row-compact {
+  margin: 4px 0 8px;
+}
+
+.audio-hint {
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.replay-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.replay-button svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+/* Translation & Notes */
+.translation-box {
+  text-align: center;
+  font-size: clamp(1.05rem, 3.6vw, 1.25rem);
+  font-weight: 600;
+  color: #0f172a;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 6px 0 12px;
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+  margin: 10px 0;
+}
+
+.notes-section {
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.note-item {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: clamp(0.88rem, 2.8vw, 0.96rem);
+  line-height: 1.4;
+}
+
+.note-key {
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.note-reading {
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  color: #475569;
+  font-size: 0.9em;
+}
+
+/* Dark Theme (Anki Desktop, AnkiDroid, AnkiMobile) */
+.nightMode .card,
+.night_mode .card,
+.nightMode,
+.night_mode {
+  background-color: #121212;
+  color: #ffffff;
+}
+
+.nightMode .meta-bar,
+.night_mode .meta-bar,
+.nightMode .divider,
+.night_mode .divider {
+  border-color: #2c2c2c;
+}
+
+.nightMode .meta-source,
+.night_mode .meta-source,
+.nightMode .audio-hint,
+.night_mode .audio-hint,
+.nightMode .section-title,
+.night_mode .section-title,
+.nightMode rt,
+.night_mode rt,
+.nightMode .note-reading,
+.night_mode .note-reading {
+  color: #b8c0cc;
+}
+
+.nightMode .sentence-box,
+.night_mode .sentence-box,
+.nightMode .note-key,
+.night_mode .note-key {
+  color: #ffffff;
+}
+
+.nightMode .screenshot-wrap,
+.night_mode .screenshot-wrap {
+  border-color: #2c2c2c;
+}
+
+.nightMode .translation-box,
+.night_mode .translation-box,
+.nightMode .note-item,
+.night_mode .note-item {
+  background-color: #1e1e1e;
+  border-color: #2f2f2f;
+  color: #ffffff;
+}
+
+.nightMode .replay-button,
+.night_mode .replay-button {
+  background-color: #262626;
+  border-color: #404040;
+  color: #ffffff;
+}

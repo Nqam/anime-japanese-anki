@@ -1,0 +1,47 @@
+<div class="card-container level-{{Level}}">
+  <div class="meta-bar">
+    <div class="meta-source">
+      <span class="anime-title">{{AnimeTitle}}</span>
+      <span class="meta-sep">•</span>
+      <span class="episode-label">{{Episode}}</span>
+    </div>
+    <span class="jlpt-badge badge-{{Level}}">{{Level}}</span>
+  </div>
+
+  <div class="screenshot-wrap screenshot-compact">
+    <img src="{{ImageFile}}" alt="{{AnimeTitle}} ({{Episode}})" class="anime-screenshot">
+  </div>
+
+  <div class="audio-row audio-row-compact">
+    <span class="audio-control">{{Audio}}</span>
+    <span class="audio-hint">Повторить озвучку</span>
+  </div>
+
+  <div class="sentence-box jp-text sentence-furi">
+    {{SentenceFurigana}}
+  </div>
+
+  <div class="translation-box ru-text">
+    {{TranslationRU}}
+  </div>
+
+  <hr class="divider">
+
+  {{#GrammarHTML}}
+  <div class="notes-section ru-text">
+    <div class="section-title">Грамматические конструкции</div>
+    <div class="notes-list">
+      {{GrammarHTML}}
+    </div>
+  </div>
+  {{/GrammarHTML}}
+
+  {{#VocabHTML}}
+  <div class="notes-section ru-text">
+    <div class="section-title">Ключевые слова</div>
+    <div class="notes-list">
+      {{VocabHTML}}
+    </div>
+  </div>
+  {{/VocabHTML}}
+</div>

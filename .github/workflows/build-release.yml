@@ -1,0 +1,68 @@
+name: Build and Release Anki Deck
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "data/cards.json"
+      - "scripts/build_deck.py"
+      - "scripts/validate_cards.py"
+      - "scripts/verify_apkg.py"
+      - "templates/**"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate cards.json
+        run: python scripts/validate_cards.py
+
+      - name: Build Anki package (.apkg)
+        run: python scripts/build_deck.py
+
+      - name: Verify .apkg integrity
+        run: python scripts/verify_apkg.py
+
+      - name: Create GitHub Release v1.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v1.0.0 dist/Anime_Japanese_N5_N4_N3_RU.apkg \
+            --title "Anime Japanese (JLPT N5–N4–N3) v1.0.0" \
+            --notes "Колода Anki из 300 карточек (100 N5 + 100 N4 + 100 N3) с кадрами, оригинальной озвучкой из аниме, фуриганой, русским переводом и грамматическим разбором." \
+            --clobber || \
+          gh release upload v1.0.0 dist/Anime_Japanese_N5_N4_N3_RU.apkg --clobber
+
+      - name: Commit dist/.apkg if under 45 MB
+        run: |
+          SIZE=$(stat -c%s dist/Anime_Japanese_N5_N4_N3_RU.apkg)
+          echo "APKG size: $SIZE bytes"
+          if [ "$SIZE" -lt 47185920 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -f dist/Anime_Japanese_N5_N4_N3_RU.apkg
+            if git diff --cached --quiet; then
+              echo "No changes to dist/.apkg"
+            else
+              git commit -m "Add built Anki deck v1.0.0 [skip ci]"
+              git push
+            fi
+          else
+            echo "APKG >= 45 MB, skipping repo commit (available in Releases)."
+          fi
